@@ -1,11 +1,9 @@
-const validateUser = (req, res, next) => {
-  const { username, email, password } = req.body;   
 
-  if (!username || !email || !password) {
-    return res.status(400).json({ message: 'Username, email, and password are required.' });
-  }
+const validateUser = (req, res, next) => {
+  const { email } = req.body ?? {};
+
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
+  if (typeof email === 'string' && !emailRegex.test(email.trim())) {
     return res.status(400).json({ message: 'Invalid email format.' });
   }
   next();

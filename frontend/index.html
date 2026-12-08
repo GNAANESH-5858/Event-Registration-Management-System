@@ -3,24 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Fetch Data</title>
 </head>
 <body>
-    <input type="text" id="name" placeholder="Enter your name">
-    <button type="button" onclick="greetwithName3()">Greet</button>
-    <div id="res"></div>
     <script>
-function greetwithName1()
-{
-    const name = document.getElementById("name").value.trim();
-    document.getElementById("res").textContent = name ? "Hello " + name : "Hello";
+const fetchData = () => {
+    const res = fetch('https://dummyjson.com/products')
+        .then((res) => res.json())
+        .then((res)=>console.log(res))
+        .catch((err) => console.log(err))
+    
 }
-
-function greetwithName3()
-{
-    greetwithName1();
-}
-
+fetchData();
     </script>
 </body> 
 </html>

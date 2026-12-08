@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <input type="text" id="name" placeholder="Enter your name">
+    <button type="button" onclick="greetwithName3()">Greet</button>
+    <div id="res"></div>
+    <script>
+function greetwithName1()
+{
+    const name = document.getElementById("name").value.trim();
+    document.getElementById("res").textContent = name ? "Hello " + name : "Hello";
+}
+
+function greetwithName3()
+{
+    greetwithName1();
+}
+
+    </script>
+</body> 
+</html>

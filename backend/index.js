@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import connectDB from './config/db.js';
+import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import eventRoutes from './routes/eventRoutes.js';
 import registrationRoutes from './routes/registrationRoutes.js';
@@ -14,6 +15,7 @@ app.get('/health', (req, res) => {
   res.send('Server is up and running healthy!');
 });
 
+app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/registrations', registrationRoutes);

@@ -4,14 +4,11 @@ import handleError from '../utils/handleError.js';
 
 export const createEvent = async (req, res) => {
     try {
-        const { title, description, venue, startsAt, endsAt, capacity, organizerId } = req.body ?? {};
+        const { title, description, venue, startsAt, endsAt, capacity } = req.body ?? {};
 
-        const organizer = await User.findById(organizerId);
+        const organizer = await User.findById(req.user.id);
         if (!organizer) {
             return res.status(404).json({ message: 'organizer not found' });
-        }
-        if (organizer.role !== 'ORGANIZER') {
-            return res.status(403).json({ message: 'only organizers can create events' });
         }
 
         const event = await Event.create({

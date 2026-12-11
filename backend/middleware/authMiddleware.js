@@ -1,4 +1,4 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
 
 function authMiddleware(req, res, next) {
 	const authorization = req.headers.authorization;
@@ -25,5 +25,11 @@ function authMiddleware(req, res, next) {
 	}
 }
 
-module.exports = authMiddleware;
-module.exports.authMiddleware = authMiddleware;
+export const allowRoles = (...roles) => (req, res, next) => {
+	if (!roles.includes(req.user.role)) {
+		return res.status(403).json({ message: 'Access denied' });
+	}
+	next();
+};
+
+export default authMiddleware;

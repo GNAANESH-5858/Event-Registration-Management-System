@@ -8,13 +8,13 @@ export const createRegistration = async (req, res) => {
     let bookedEvent = null;
 
     try {
-        const { eventId, userId } = req.body ?? {};
+        const { eventId } = req.body ?? {};
 
         if (!mongoose.isValidObjectId(eventId)) {
             return res.status(400).json({ message: 'invalid eventId' });
         }
 
-        const user = await User.findById(userId);
+        const user = await User.findById(req.user.id);
         if (!user) {
             return res.status(404).json({ message: 'user not found' });
         }
@@ -33,6 +33,15 @@ export const createRegistration = async (req, res) => {
         // That was the last seat: close registration automatically.
         if (bookedEvent.registeredCount >= bookedEvent.capacity) {
             await Event.updateOne({ _id: bookedEvent._id }, { $set: { status: 'FULL' } });
+        }
+
+        const reactivated = await Registration.findOneAndUpdate(
+            { eventId: bookedEvent._id, userId: user._id, status: 'CANCELLED' },
+            { $set: { status: 'CONFIRMED' } },
+            { returnDocument: 'after' }
+        );
+        if (reactivated) {
+            return res.status(201).json(reactivated);
         }
 
         const registration = await Registration.create({
@@ -65,6 +74,9 @@ export const getRegistrations = async (req, res) => {
         if (req.query.eventId) {
             filter.eventId = String(req.query.eventId);
         }
+        if (req.user.role === 'USER') {
+            filter.userId = req.user.id;
+        }
         const registrations = await Registration.find(filter).sort({ registeredAt: -1 });
         return res.status(200).json(registrations);
     } catch (error) {
@@ -74,16 +86,14 @@ export const getRegistrations = async (req, res) => {
 
 export const cancelRegistration = async (req, res) => {
     try {
-        const registration = await Registration.findById(req.params.id);
+        const registration = await Registration.findOneAndUpdate(
+            { _id: req.params.id, userId: req.user.id, status: 'CONFIRMED' },
+            { $set: { status: 'CANCELLED' } },
+            { returnDocument: 'after' }
+        );
         if (!registration) {
-            return res.status(404).json({ message: 'registration not found' });
+            return res.status(404).json({ message: 'active registration not found' });
         }
-        if (registration.status === 'CANCELLED') {
-            return res.status(400).json({ message: 'registration is already cancelled' });
-        }
-
-        registration.status = 'CANCELLED';
-        await registration.save();
 
         await Event.updateOne(
             { _id: registration.eventId, registeredCount: { $gt: 0 } },

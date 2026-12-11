@@ -4,11 +4,12 @@ import {
     getRegistrations,
     cancelRegistration
 } from '../controllers/registrationController.js';
+import authMiddleware, { allowRoles } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-router.post('/', createRegistration);
-router.get('/', getRegistrations);
-router.patch('/:id/cancel', cancelRegistration);
+router.post('/', authMiddleware, allowRoles('USER'), createRegistration);
+router.get('/', authMiddleware, getRegistrations);
+router.patch('/:id/cancel', authMiddleware, allowRoles('USER'), cancelRegistration);
 
 export default router;

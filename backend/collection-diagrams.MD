@@ -48,7 +48,7 @@ erDiagram
         ObjectId _id PK
         string name
         string email UK "stored lowercase"
-        string passwordHash "BCrypt, never returned"
+        string password "BCrypt, never returned"
         string role "USER, ORGANIZER"
         date createdAt
         date updatedAt
